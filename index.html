@@ -209,6 +209,16 @@ button,.btn,#search{-webkit-appearance:none;appearance:none;border-radius:0;-web
 @media (min-width:701px) and (max-height:500px){#hero .info{height:260px}}
 
 .sticker{margin:14px;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(5px 7px 6px rgba(0,0,0,.45))}
+
+@media (max-width:700px){
+  .row{grid-template-columns:132px minmax(0,1fr);gap:2px 14px;align-items:start}
+  .row .thumb{grid-column:1;grid-row:1/span 3;width:132px;height:176px}
+  .row .date{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:8px;font-size:34px;width:auto}
+  .row .date small{display:inline;font-size:15px}
+  .row .what{grid-column:2;grid-row:2}
+  .row>.btn{grid-column:2;grid-row:3;justify-self:start;margin-top:6px}
+  .row:not(:has(.date)){display:block}
+}
 </style>
 </head>
 <body>
