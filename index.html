@@ -137,16 +137,17 @@ button,.btn,#search{-webkit-appearance:none;appearance:none;border-radius:0;-web
   .covers{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .mast{justify-content:center}
   .month{min-width:0}
-  .dow{display:none}
-  .grid7#cells{display:block;border-left:0}
-  #cells .cell{display:none}
-  #cells .cell:has(.event){display:grid;grid-template-columns:36px minmax(0,1fr);min-height:0;border:0;border-bottom:2px dashed var(--ink);padding:8px 0;column-gap:8px;row-gap:0;align-content:start}
-  #cells .event+.event{margin-top:6px}
-  #cells .cell:has(.event)>b{grid-column:1;grid-row:1/span 20;font:700 24px 'Oswald',sans-serif}
-  #cells .event{grid-column:2;min-height:44px;font-size:13px}
-  #cells .event br{display:none}
-  #cells .event b{margin-bottom:2px}
-  #cells:not(:has(.event))::after{content:'No shows this month';display:block;padding:16px 0}
+  .dow{padding:4px 0;text-align:center;font-size:10px}
+  .cell{min-height:76px;padding:2px;gap:2px;overflow:hidden}
+  .cell>b{font-size:12px}
+  .cell:has(.event){cursor:pointer}
+  .cell.picked{outline:3px solid var(--ink);outline-offset:-3px}
+  #cells .event{pointer-events:none;padding:2px;font-size:8px;line-height:1.2}
+  #cells .event br,#cells .event br~*{display:none}
+  #cells .event{font-size:0}
+  #cells .event b{font-size:8px;-webkit-line-clamp:3;overflow-wrap:anywhere}
+  #day-list{display:flex;flex-direction:column;gap:8px}
+  #day-list .event{min-height:48px;font-size:13px;padding:8px 10px}
 }
 
 #calendar .head{flex-wrap:nowrap;gap:10px}
@@ -158,6 +159,8 @@ button,.btn,#search{-webkit-appearance:none;appearance:none;border-radius:0;-web
   #calendar .row-btns .btn{padding:0 8px;font-size:12px}
 }
 @media (max-width:360px){#calendar .head h2{font-size:15px}#calendar .row-btns .btn{padding:0 5px;font-size:11px}}
+@media (min-width:701px){#day-list{display:none}}
+#day-list br{display:none}
 </style>
 </head>
 <body>
@@ -196,6 +199,7 @@ button,.btn,#search{-webkit-appearance:none;appearance:none;border-radius:0;-web
     <div class="grid7"><div class="dow">SUN</div><div class="dow">MON</div><div class="dow">TUE</div><div class="dow">WED</div><div class="dow">THU</div><div class="dow">FRI</div><div class="dow">SAT</div></div>
     <div class="grid7" id="cells"></div>
   </div></div>
+  <div id="day-list" aria-live="polite"></div>
 </section>
 
 <section id="add" class="wrap">
@@ -311,7 +315,16 @@ button,.btn,#search{-webkit-appearance:none;appearance:none;border-radius:0;-web
       html += `<div class="cell">${inner}</div>`;
     }
     $('#cells').innerHTML = html;
+    $('#day-list').innerHTML = $('#cells .event') ? '<p>Tap a day to see its shows.</p>' : '<p>No shows this month.</p>';
   }
+  /* Phones: tap a day to list its shows under the grid */
+  $('#cells').addEventListener('click', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!matchMedia('(max-width:700px)').matches || !cell || !cell.querySelector('.event')) return;
+    document.querySelectorAll('.cell.picked').forEach((c) => c.classList.remove('picked'));
+    cell.classList.add('picked');
+    $('#day-list').innerHTML = [...cell.querySelectorAll('.event')].map((b) => b.outerHTML).join('');
+  });
 
   const lightbox = $('#lightbox'), big = lightbox.querySelector('img');
   const openBox = (src, alt) => { big.src = src; big.alt = alt || 'Show flyer'; lightbox.classList.add('open'); };
